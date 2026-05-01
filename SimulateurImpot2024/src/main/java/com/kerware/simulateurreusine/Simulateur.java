@@ -84,43 +84,13 @@ public class Simulateur {
         abt = calculerAbattement(rNet);
         rFRef = rNet - abt;
 
-        // parts déclarants
-        switch ( sitFam ) {
-            case CELIBATAIRE:
-                nbPtsDecl = 1;
-                break;
-            case MARIE:
-                nbPtsDecl = 2;
-                break;
-            case DIVORCE:
-                nbPtsDecl = 1;
-                break;
-            case VEUF:
-                if ( nbEnf == 0 ) {
-                    nbPtsDecl = 1;
-                } else {
-                    nbPtsDecl = 2;
-                }
-                nbPtsDecl = 1;
-                break;
+        if (sitFam == SituationFamiliale.MARIE || sitFam == SituationFamiliale.PACSE) {
+            nbPtsDecl = 2;
+        } else {
+            nbPtsDecl = 1;
         }
 
-        // parts enfants à charge
-        if ( nbEnf <= 2 ) {
-            nbPts = nbPtsDecl + nbEnf * 0.5;
-        } else if ( nbEnf > 2 ) {
-            nbPts = nbPtsDecl+  1.0 + ( nbEnf - 2 );
-        }
-
-        // parent isolé
-        if ( parIso ) {
-            if ( nbEnf > 0 ){
-                nbPts = nbPts + 0.5;
-            }
-        }
-
-        // enfant handicapé
-        nbPts = nbPts + nbEnfH * 0.5;
+        nbPts = calculerNombreParts(sitFam, nbEnf, nbEnfH, parIso);
 
         // impôt des declarants
         mImpDecl = appliquerBareme(rFRef, nbPtsDecl);
@@ -192,6 +162,36 @@ public class Simulateur {
 
         impot = impot * nombreParts;
         return Math.round(impot);
+    }
+
+    private double calculerNombreParts(SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
+        double partsDeclarant = 0;
+
+        // Logique des déclarants
+        switch (sitFam) {
+            case MARIE, PACSE -> partsDeclarant = 2;
+            case CELIBATAIRE, DIVORCE, VEUF -> partsDeclarant = 1;
+        }
+
+        // Cas particulier Veuf avec enfants (Garde la part du conjoint décédé)
+        if (sitFam == SituationFamiliale.VEUF && nbEnfants > 0) {
+            partsDeclarant = 2;
+        }
+
+        double partsEnfants = 0;
+        if (nbEnfants <= 2) {
+            partsEnfants = nbEnfants * 0.5;
+        } else {
+            partsEnfants = 1.0 + (nbEnfants - 2); // 0.5 pour les 2 premiers, 1 pour les suivants
+        }
+
+        double partsBonus = 0;
+        if (parentIsol && nbEnfants > 0) {
+            partsBonus += 0.5;
+        }
+        partsBonus += nbEnfantsHandicapes * 0.5;
+
+        return partsDeclarant + partsEnfants + partsBonus;
     }
 
     public static void main(String[] args) {
