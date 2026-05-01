@@ -8,24 +8,8 @@ import com.kerware.simulateur.SituationFamiliale;
  *  des cas simples de contribuables célibataires, mariés, divorcés, veufs
  *  ou pacsés avec ou sans enfants à charge ou enfants en situation de handicap
  *  et parent isolé.
- *
- *  EXEMPLE DE CODE DE TRES MAUVAISE QUALITE FAIT PAR UN DEBUTANT
- *
- *  Pas de lisibilité, pas de commentaires, pas de tests
- *  Pas de documentation, pas de gestion des erreurs
- *  Pas de logique métier, pas de modularité
- *  Pas de gestion des exceptions, pas de gestion des logs
- *  Principe "Single Responsability" non respecté
- *  Pas de traçabilité vers les exigences métier
- *
- *  Pourtant ce code fonctionne correctement
- *  Il s'agit d'un "legacy" code qui est difficile à maintenir
- *  L'auteur n'a pas fourni de tests unitaires
- **/
-
+ */
 public class Simulateur {
-
-
 
     private int l00 = 0 ;
     private int l01 = 11294;
@@ -44,17 +28,18 @@ public class Simulateur {
 
     private double[] taux = new double[5];
 
-    private  int lAbtMax = 14171;
-    private  int lAbtMin = 495;
-    private double tAbt = 0.1;
+    private int PLAFOND_ABATTEMENT = 14171;
+    private int PLANCHER_ABATTEMENT = 495;
+    private double TAUX_ABATTEMENT = 0.1;
 
-    private double plafDemiPart = 1759;
+    private double PLAFOND_QUOTIENT_FAMILIAL = 1759;
 
-    private double seuilDecoteDeclarantSeul = 1929;
-    private double seuilDecoteDeclarantCouple    = 3191;
+    private double SEUIL_DECOTE_SEUL = 1929;
+    private double SEUIL_DECOTE_COUPLE = 3191;
 
-    private double decoteMaxDeclarantSeul = 873;
-    private double decoteMaxDeclarantCouple = 1444;
+    private double MONTANT_MAX_DECOTE_SEUL = 873;
+    private double MONTANT_MAX_DECOTE_COUPLE = 1444;
+
     private double tauxDecote = 0.4525;
 
     private int rNet = 0;
@@ -76,12 +61,9 @@ public class Simulateur {
     private boolean parIso = false;
 
 
-    // Fonction de calcul de l'impôt sur le revenu net en France en 2024 sur les revenu 2023
-
     public long calculImpot(int revNet, SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
 
         rNet = revNet;
-
         nbEnf = nbEnfants;
         nbEnfH = nbEnfantsHandicapes;
         parIso = parentIsol;
@@ -100,17 +82,15 @@ public class Simulateur {
         taux[4] = t04;
 
         // Abattement
+        abt = rNet * TAUX_ABATTEMENT;
 
-        abt = rNet * tAbt;
-
-        if (abt > lAbtMax) {
-            abt = lAbtMax;
+        if (abt > PLAFOND_ABATTEMENT) {
+            abt = PLAFOND_ABATTEMENT;
         }
 
-        if (abt < lAbtMin) {
-            abt = lAbtMin;
+        if (abt < PLANCHER_ABATTEMENT) {
+            abt = PLANCHER_ABATTEMENT;
         }
-
 
         rFRef = rNet - abt;
 
@@ -154,9 +134,7 @@ public class Simulateur {
 
         // impôt des declarants
         rImposable = rFRef / nbPtsDecl ;
-
         mImpDecl = 0;
-
         int i = 0;
         do {
             if ( rImposable >= limites[i] && rImposable < limites[i+1] ) {
@@ -194,8 +172,7 @@ public class Simulateur {
 
         // dépassement plafond
         double ecartPts = nbPts - nbPtsDecl;
-
-        double plafond = (ecartPts / 0.5) * plafDemiPart;
+        double plafond = (ecartPts / 0.5) * PLAFOND_QUOTIENT_FAMILIAL;
 
         if ( baisseImpot >= plafond ) {
             mImp = mImpDecl - plafond;
@@ -204,13 +181,13 @@ public class Simulateur {
         decote = 0;
         // decote
         if ( nbPtsDecl == 1 ) {
-            if ( mImp < seuilDecoteDeclarantSeul ) {
-                 decote = decoteMaxDeclarantSeul - ( mImp  * tauxDecote );
+            if ( mImp < SEUIL_DECOTE_SEUL ) {
+                decote = MONTANT_MAX_DECOTE_SEUL - ( mImp  * tauxDecote );
             }
         }
         if (  nbPtsDecl == 2 ) {
-            if ( mImp < seuilDecoteDeclarantCouple ) {
-                 decote =  decoteMaxDeclarantCouple - ( mImp  * tauxDecote  );
+            if ( mImp < SEUIL_DECOTE_COUPLE ) {
+                decote =  MONTANT_MAX_DECOTE_COUPLE - ( mImp  * tauxDecote  );
             }
         }
         decote = Math.round( decote );
@@ -239,7 +216,6 @@ public class Simulateur {
         System.out.println("Impot sur le revenu net : " + impot);
         impot = simulateur.calculImpot(200000, SituationFamiliale.CELIBATAIRE, 0, 0, true);
         System.out.println("Impot sur le revenu net : " + impot);
-
     }
 
     public double getrFRef() {

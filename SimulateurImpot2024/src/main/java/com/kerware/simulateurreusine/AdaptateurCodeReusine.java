@@ -5,7 +5,6 @@ import com.kerware.simulateur.SituationFamiliale;
 
 public class AdaptateurCodeReusine implements ICalculateurImpot {
 
-    // On instancie bien le NOUVEAU simulateur (celui qu'on va nettoyer)
     private Simulateur simulateurReusine;
 
     private int rNet;
