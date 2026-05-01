@@ -109,23 +109,8 @@ public class Simulateur {
             mImp = mImpDecl - plafond;
         }
 
-        decote = 0;
-        // decote
-        if ( nbPtsDecl == 1 ) {
-            if ( mImp < SEUIL_DECOTE_SEUL ) {
-                decote = MONTANT_MAX_DECOTE_SEUL - ( mImp  * tauxDecote );
-            }
-        }
-        if (  nbPtsDecl == 2 ) {
-            if ( mImp < SEUIL_DECOTE_COUPLE ) {
-                decote =  MONTANT_MAX_DECOTE_COUPLE - ( mImp  * tauxDecote  );
-            }
-        }
-        decote = Math.round( decote );
-        if ( mImp <= decote ) {
-            decote = mImp;
-        }
-
+        // Calcul de la décote
+        decote = calculerDecote(mImp, nbPtsDecl);
         mImp = mImp - decote;
 
         return Math.round( mImp );
@@ -192,6 +177,29 @@ public class Simulateur {
         partsBonus += nbEnfantsHandicapes * 0.5;
 
         return partsDeclarant + partsEnfants + partsBonus;
+    }
+
+    private double calculerDecote(double impotInitial, double nombrePartsDeclarant) {
+        double decoteCalculee = 0;
+
+        if (nombrePartsDeclarant == 1) {
+            if (impotInitial < SEUIL_DECOTE_SEUL) {
+                decoteCalculee = MONTANT_MAX_DECOTE_SEUL - (impotInitial * tauxDecote);
+            }
+        } else if (nombrePartsDeclarant == 2) {
+            if (impotInitial < SEUIL_DECOTE_COUPLE) {
+                decoteCalculee = MONTANT_MAX_DECOTE_COUPLE - (impotInitial * tauxDecote);
+            }
+        }
+
+        decoteCalculee = Math.round(decoteCalculee);
+
+        // La décote ne peut pas être supérieure à l'impôt lui-même
+        if (impotInitial <= decoteCalculee) {
+            decoteCalculee = impotInitial;
+        }
+
+        return decoteCalculee;
     }
 
     public static void main(String[] args) {
