@@ -81,17 +81,7 @@ public class Simulateur {
         taux[3] = t03;
         taux[4] = t04;
 
-        // Abattement
-        abt = rNet * TAUX_ABATTEMENT;
-
-        if (abt > PLAFOND_ABATTEMENT) {
-            abt = PLAFOND_ABATTEMENT;
-        }
-
-        if (abt < PLANCHER_ABATTEMENT) {
-            abt = PLANCHER_ABATTEMENT;
-        }
-
+        abt = calculerAbattement(rNet);
         rFRef = rNet - abt;
 
         // parts déclarants
@@ -198,6 +188,20 @@ public class Simulateur {
         mImp = mImp - decote;
 
         return Math.round( mImp );
+    }
+
+    private double calculerAbattement(int revenuNet) {
+        double abattementCalcule = revenuNet * TAUX_ABATTEMENT;
+
+        if (abattementCalcule > PLAFOND_ABATTEMENT) {
+            abattementCalcule = PLAFOND_ABATTEMENT;
+        }
+
+        if (abattementCalcule < PLANCHER_ABATTEMENT) {
+            abattementCalcule = PLANCHER_ABATTEMENT;
+        }
+
+        return abattementCalcule;
     }
 
     public static void main(String[] args) {
