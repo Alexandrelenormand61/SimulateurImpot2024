@@ -4,7 +4,6 @@ public class AdaptateurCodeHerite implements ICalculateurImpot {
 
     private Simulateur simulateurLegacy;
 
-    // Variables pour stocker temporairement les données avant de lancer le calcul
     private int rNet;
     private SituationFamiliale sitFam;
     private int nbEnf;
@@ -32,7 +31,6 @@ public class AdaptateurCodeHerite implements ICalculateurImpot {
 
     @Override
     public void calculImpotSurRevenuNet() {
-        // C'est ici qu'on fait le pont ! On appelle la vieille méthode avec nos variables stockées.
         this.simulateurLegacy.calculImpot(this.rNet, this.sitFam, this.nbEnf, this.nbEnfH, this.parIso);
     }
 

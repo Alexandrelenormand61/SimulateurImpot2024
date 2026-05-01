@@ -15,9 +15,18 @@
     </properties>
 
     <dependencies>
+        <!-- L'engin de base (que tu as déjà) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- AJOUTE CELLE-CI POUR LES TESTS PARAMÉTRÉS -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
             <version>5.11.4</version>
             <scope>test</scope>
         </dependency>

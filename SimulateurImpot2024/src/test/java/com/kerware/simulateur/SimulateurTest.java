@@ -1,0 +1,43 @@
+package com.kerware.simulateur;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class SimulateurTest {
+
+    private ICalculateurImpot calculateur;
+
+    @BeforeEach
+    void setUp() {
+        calculateur = new AdaptateurCodeHerite();
+    }
+
+    @ParameterizedTest(name = "Revenu={0}, Sit={1}, Enf={2}, EnfHand={3}, ParIso={4} => Impôt attendu={5}")
+    @CsvSource({
+            "65000, MARIE, 3, 0, false, 685",
+            "65000, MARIE, 3, 1, false, 0",
+            "35000, DIVORCE, 1, 0, true, 550",
+            "35000, DIVORCE, 2, 0, true, 0",
+            "50000, DIVORCE, 3, 0, true, 1",
+            "50000, DIVORCE, 3, 1, true, 0",
+            "200000, CELIBATAIRE, 0, 0, true, 60768"
+    })
+    @DisplayName("Tests nominaux avec les valeurs du main d'origine")
+    void testCalculImpotGlobal(int revenuNet, SituationFamiliale situation, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsole, int impotAttendu) {
+
+        calculateur.setRevenusNet(revenuNet);
+        calculateur.setSituationFamiliale(situation);
+        calculateur.setNbEnfantsACharge(nbEnfants);
+        calculateur.setNbEnfantsSituationHandicap(nbEnfantsHandicapes);
+        calculateur.setParentIsole(parentIsole);
+
+        calculateur.calculImpotSurRevenuNet();
+        int impotObtenu = calculateur.getImpotSurRevenuNet();
+
+        assertEquals(impotAttendu, impotObtenu, "Le montant de l'impôt ne correspond pas à l'attendu.");
+    }
+}
