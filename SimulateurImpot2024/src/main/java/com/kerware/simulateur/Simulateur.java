@@ -240,4 +240,31 @@ public class Simulateur {
 
     }
 
+    public double getrFRef() {
+        return rFRef;
+    }
+
+    public int getL00() {
+        return l00;
+    }
+
+    public double getAbt() {
+        return abt;
+    }
+
+    public double getNbPts() {
+        return nbPts;
+    }
+
+    public double getDecote() {
+        return decote;
+    }
+
+    public double getmImp() {
+        return mImp;
+    }
+
+    public double getmImpDecl() {
+        return mImpDecl;
+    }
 }
