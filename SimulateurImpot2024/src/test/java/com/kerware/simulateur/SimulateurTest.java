@@ -13,7 +13,7 @@ class SimulateurTest {
 
     @BeforeEach
     void setUp() {
-        calculateur = new AdaptateurCodeHerite();
+        calculateur = new com.kerware.simulateurreusine.AdaptateurCodeReusine();
     }
 
     @ParameterizedTest(name = "Revenu={0}, Sit={1}, Enf={2}, EnfHand={3}, ParIso={4} => Impôt attendu={5}")
