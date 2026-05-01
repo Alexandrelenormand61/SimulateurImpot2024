@@ -42,31 +42,16 @@ public class Simulateur {
 
     private double tauxDecote = 0.4525;
 
-    private int rNet = 0;
-    private int nbEnf = 0;
-    private int nbEnfH = 0;
-
+    // On garde uniquement les variables nécessaires aux Getters (pour l'adaptateur)
     private double rFRef = 0;
-    private double rImposable = 0;
-
     private double abt = 0;
-
-    private double nbPtsDecl = 0;
     private double nbPts = 0;
     private double decote = 0;
-
     private double mImpDecl = 0;
     private double mImp = 0;
 
-    private boolean parIso = false;
-
 
     public long calculImpot(int revNet, SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
-
-        rNet = revNet;
-        nbEnf = nbEnfants;
-        nbEnfH = nbEnfantsHandicapes;
-        parIso = parentIsol;
 
         limites[0] = l00;
         limites[1] = l01;
@@ -81,22 +66,23 @@ public class Simulateur {
         taux[3] = t03;
         taux[4] = t04;
 
-        abt = calculerAbattement(rNet);
-        rFRef = rNet - abt;
+        this.abt = calculerAbattement(revNet);
+        this.rFRef = revNet - abt;
 
+        double nbPtsDecl = 0;
         if (sitFam == SituationFamiliale.MARIE || sitFam == SituationFamiliale.PACSE) {
             nbPtsDecl = 2;
         } else {
             nbPtsDecl = 1;
         }
 
-        nbPts = calculerNombreParts(sitFam, nbEnf, nbEnfH, parIso);
+        this.nbPts = calculerNombreParts(sitFam, nbEnfants, nbEnfantsHandicapes, parentIsol);
 
         // impôt des declarants
-        mImpDecl = appliquerBareme(rFRef, nbPtsDecl);
+        this.mImpDecl = appliquerBareme(rFRef, nbPtsDecl);
 
         // impôt foyer fiscal complet
-        mImp = appliquerBareme(rFRef, nbPts);
+        this.mImp = appliquerBareme(rFRef, nbPts);
 
         // baisse impot
         double baisseImpot = mImpDecl - mImp;
@@ -106,14 +92,14 @@ public class Simulateur {
         double plafond = (ecartPts / 0.5) * PLAFOND_QUOTIENT_FAMILIAL;
 
         if ( baisseImpot >= plafond ) {
-            mImp = mImpDecl - plafond;
+            this.mImp = mImpDecl - plafond;
         }
 
         // Calcul de la décote
-        decote = calculerDecote(mImp, nbPtsDecl);
-        mImp = mImp - decote;
+        this.decote = calculerDecote(this.mImp, nbPtsDecl);
+        this.mImp = this.mImp - this.decote;
 
-        return Math.round( mImp );
+        return Math.round( this.mImp );
     }
 
     private double calculerAbattement(int revenuNet) {
@@ -194,7 +180,6 @@ public class Simulateur {
 
         decoteCalculee = Math.round(decoteCalculee);
 
-        // La décote ne peut pas être supérieure à l'impôt lui-même
         if (impotInitial <= decoteCalculee) {
             decoteCalculee = impotInitial;
         }
