@@ -123,39 +123,10 @@ public class Simulateur {
         nbPts = nbPts + nbEnfH * 0.5;
 
         // impôt des declarants
-        rImposable = rFRef / nbPtsDecl ;
-        mImpDecl = 0;
-        int i = 0;
-        do {
-            if ( rImposable >= limites[i] && rImposable < limites[i+1] ) {
-                mImpDecl += ( rImposable - limites[i] ) * taux[i];
-                break;
-            } else {
-                mImpDecl += ( limites[i+1] - limites[i] ) * taux[i];
-            }
-            i++;
-        } while( i < 5);
-
-        mImpDecl = mImpDecl * nbPtsDecl;
-        mImpDecl = Math.round( mImpDecl );
+        mImpDecl = appliquerBareme(rFRef, nbPtsDecl);
 
         // impôt foyer fiscal complet
-        rImposable =  rFRef / nbPts;
-        mImp = 0;
-        i = 0;
-
-        do {
-            if ( rImposable >= limites[i] && rImposable < limites[i+1] ) {
-                mImp += ( rImposable - limites[i] ) * taux[i];
-                break;
-            } else {
-                mImp += ( limites[i+1] - limites[i] ) * taux[i];
-            }
-            i++;
-        } while( i < 5);
-
-        mImp = mImp * nbPts;
-        mImp = Math.round( mImp );
+        mImp = appliquerBareme(rFRef, nbPts);
 
         // baisse impot
         double baisseImpot = mImpDecl - mImp;
@@ -202,6 +173,25 @@ public class Simulateur {
         }
 
         return abattementCalcule;
+    }
+
+    private double appliquerBareme(double revenuFiscalReference, double nombreParts) {
+        double revenuImposable = revenuFiscalReference / nombreParts;
+        double impot = 0;
+        int i = 0;
+
+        do {
+            if ( revenuImposable >= limites[i] && revenuImposable < limites[i+1] ) {
+                impot += ( revenuImposable - limites[i] ) * taux[i];
+                break;
+            } else {
+                impot += ( limites[i+1] - limites[i] ) * taux[i];
+            }
+            i++;
+        } while( i < 5);
+
+        impot = impot * nombreParts;
+        return Math.round(impot);
     }
 
     public static void main(String[] args) {
