@@ -15,19 +15,29 @@ public class AdaptateurCodeHerite implements ICalculateurImpot {
     }
 
     @Override
-    public void setRevenusNet(int rn) { this.rNet = rn; }
+    public void setRevenusNet(int rn) {
+        this.rNet = rn;
+    }
 
     @Override
-    public void setSituationFamiliale(SituationFamiliale sf) { this.sitFam = sf; }
+    public void setSituationFamiliale(SituationFamiliale sf) {
+        this.sitFam = sf;
+    }
 
     @Override
-    public void setNbEnfantsACharge(int nbe) { this.nbEnf = nbe; }
+    public void setNbEnfantsACharge(int nbe) {
+        this.nbEnf = nbe;
+    }
 
     @Override
-    public void setNbEnfantsSituationHandicap(int nbesh) { this.nbEnfH = nbesh; }
+    public void setNbEnfantsSituationHandicap(int nbesh) {
+        this.nbEnfH = nbesh;
+    }
 
     @Override
-    public void setParentIsole(boolean pi) { this.parIso = pi; }
+    public void setParentIsole(boolean pi) {
+        this.parIso = pi;
+    }
 
     @Override
     public void calculImpotSurRevenuNet() {
@@ -35,20 +45,32 @@ public class AdaptateurCodeHerite implements ICalculateurImpot {
     }
 
     @Override
-    public int getRevenuFiscalReference() { return (int) this.simulateurLegacy.getrFRef(); }
+    public int getRevenuFiscalReference() {
+        return (int) this.simulateurLegacy.getrFRef();
+    }
 
     @Override
-    public int getAbattement() { return (int) this.simulateurLegacy.getAbt(); }
+    public int getAbattement() {
+        return (int) this.simulateurLegacy.getAbt();
+    }
 
     @Override
-    public int getNbPartsFoyerFiscal() { return (int) this.simulateurLegacy.getNbPts(); }
+    public int getNbPartsFoyerFiscal() {
+        return (int) this.simulateurLegacy.getNbPts();
+    }
 
     @Override
-    public int getImpotAvantDecote() { return (int) this.simulateurLegacy.getmImpDecl(); }
+    public int getImpotAvantDecote() {
+        return (int) this.simulateurLegacy.getmImpDecl();
+    }
 
     @Override
-    public int getDecote() { return (int) this.simulateurLegacy.getDecote(); }
+    public int getDecote() {
+        return (int) this.simulateurLegacy.getDecote();
+    }
 
     @Override
-    public int getImpotSurRevenuNet() { return (int) this.simulateurLegacy.getmImp(); }
+    public int getImpotSurRevenuNet() {
+        return (int) this.simulateurLegacy.getmImp();
+    }
 }

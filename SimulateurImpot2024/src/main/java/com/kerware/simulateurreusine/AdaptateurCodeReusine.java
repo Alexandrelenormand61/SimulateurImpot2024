@@ -4,54 +4,27 @@ import com.kerware.simulateur.ICalculateurImpot;
 import com.kerware.simulateur.SituationFamiliale;
 
 public class AdaptateurCodeReusine implements ICalculateurImpot {
+    private final Simulateur simulateur = new Simulateur();
+    private int revenu;
+    private SituationFamiliale situation;
+    private int enfants;
+    private int handicap;
+    private boolean isole;
 
-    private Simulateur simulateurReusine;
+    @Override public void setRevenusNet(int r) { this.revenu = r; }
+    @Override public void setSituationFamiliale(SituationFamiliale s) { this.situation = s; }
+    @Override public void setNbEnfantsACharge(int n) { this.enfants = n; }
+    @Override public void setNbEnfantsSituationHandicap(int n) { this.handicap = n; }
+    @Override public void setParentIsole(boolean b) { this.isole = b; }
 
-    private int rNet;
-    private SituationFamiliale sitFam;
-    private int nbEnf;
-    private int nbEnfH;
-    private boolean parIso;
-
-    public AdaptateurCodeReusine() {
-        this.simulateurReusine = new Simulateur();
+    @Override public void calculImpotSurRevenuNet() {
+        simulateur.calculImpot(revenu, situation, enfants, handicap, isole);
     }
 
-    @Override
-    public void setRevenusNet(int rn) { this.rNet = rn; }
-
-    @Override
-    public void setSituationFamiliale(SituationFamiliale sf) { this.sitFam = sf; }
-
-    @Override
-    public void setNbEnfantsACharge(int nbe) { this.nbEnf = nbe; }
-
-    @Override
-    public void setNbEnfantsSituationHandicap(int nbesh) { this.nbEnfH = nbesh; }
-
-    @Override
-    public void setParentIsole(boolean pi) { this.parIso = pi; }
-
-    @Override
-    public void calculImpotSurRevenuNet() {
-        this.simulateurReusine.calculImpot(this.rNet, this.sitFam, this.nbEnf, this.nbEnfH, this.parIso);
-    }
-
-    @Override
-    public int getRevenuFiscalReference() { return (int) this.simulateurReusine.getrFRef(); }
-
-    @Override
-    public int getAbattement() { return (int) this.simulateurReusine.getAbt(); }
-
-    @Override
-    public int getNbPartsFoyerFiscal() { return (int) this.simulateurReusine.getNbPts(); }
-
-    @Override
-    public int getImpotAvantDecote() { return (int) this.simulateurReusine.getmImpDecl(); }
-
-    @Override
-    public int getDecote() { return (int) this.simulateurReusine.getDecote(); }
-
-    @Override
-    public int getImpotSurRevenuNet() { return (int) this.simulateurReusine.getmImp(); }
+    @Override public int getRevenuFiscalReference() { return (int) simulateur.getRevenuFiscalReference(); }
+    @Override public int getAbattement() { return (int) simulateur.getAbattement(); }
+    @Override public int getNbPartsFoyerFiscal() { return (int) simulateur.getNombreParts(); }
+    @Override public int getImpotAvantDecote() { return (int) simulateur.getImpotDeclarantSeul(); }
+    @Override public int getDecote() { return (int) simulateur.getMontantDecote(); }
+    @Override public int getImpotSurRevenuNet() { return (int) simulateur.getImpotFinal(); }
 }

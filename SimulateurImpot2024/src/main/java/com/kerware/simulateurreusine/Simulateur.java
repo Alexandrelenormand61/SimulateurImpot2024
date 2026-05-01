@@ -2,124 +2,89 @@ package com.kerware.simulateurreusine;
 
 import com.kerware.simulateur.SituationFamiliale;
 
+/**
+ * Moteur de calcul de l'impôt.
+ */
 public class Simulateur {
 
-    // On instancie nos deux nouvelles classes
     private final ConfigurationFiscale config = new ConfigurationFiscale();
     private final CalculateurNombreParts calculateurParts = new CalculateurNombreParts();
 
-    // On garde uniquement les variables nécessaires aux Getters (pour l'adaptateur)
-    private double rFRef = 0;
-    private double abt = 0;
-    private double nbPts = 0;
-    private double decote = 0;
-    private double mImpDecl = 0;
-    private double mImp = 0;
+    private double revenuFiscalReference = 0;
+    private double abattement = 0;
+    private double nombreParts = 0;
+    private double montantDecote = 0;
+    private double impotDeclarantSeul = 0;
+    private double impotFinal = 0;
 
-    public long calculImpot(int revNet, SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
+    public long calculImpot(int revenuNet, SituationFamiliale situation, int nbEnfants, int nbHandicapes, boolean isole) {
+        this.abattement = calculerAbattement(revenuNet);
+        this.revenuFiscalReference = revenuNet - abattement;
 
-        this.abt = calculerAbattement(revNet);
-        this.rFRef = revNet - abt;
+        double partsBase = (situation == SituationFamiliale.MARIE || situation == SituationFamiliale.PACSE) ? 2 : 1;
+        this.nombreParts = calculateurParts.calculer(situation, nbEnfants, nbHandicapes, isole);
 
-        double nbPtsDecl = (sitFam == SituationFamiliale.MARIE || sitFam == SituationFamiliale.PACSE) ? 2 : 1;
+        this.impotDeclarantSeul = appliquerBareme(revenuFiscalReference, partsBase);
+        this.impotFinal = appliquerBareme(revenuFiscalReference, nombreParts);
 
-        // Appel au nouveau calculateur de parts
-        this.nbPts = calculateurParts.calculer(sitFam, nbEnfants, nbEnfantsHandicapes, parentIsol);
+        double gainQuotient = impotDeclarantSeul - impotFinal;
+        double plafond = ((nombreParts - partsBase) / 0.5) * ConfigurationFiscale.PLAFOND_QUOTIENT_FAMILIAL;
 
-        // impôt des declarants
-        this.mImpDecl = appliquerBareme(rFRef, nbPtsDecl);
-
-        // impôt foyer fiscal complet
-        this.mImp = appliquerBareme(rFRef, nbPts);
-
-        // baisse impot
-        double baisseImpot = mImpDecl - mImp;
-
-        // dépassement plafond
-        double ecartPts = nbPts - nbPtsDecl;
-        double plafond = (ecartPts / 0.5) * config.PLAFOND_QUOTIENT_FAMILIAL;
-
-        if ( baisseImpot >= plafond ) {
-            this.mImp = mImpDecl - plafond;
+        if (gainQuotient >= plafond) {
+            this.impotFinal = impotDeclarantSeul - plafond;
         }
 
-        // Calcul de la décote
-        this.decote = calculerDecote(this.mImp, nbPtsDecl);
-        this.mImp = this.mImp - this.decote;
+        this.montantDecote = calculerDecote(impotFinal, partsBase);
+        this.impotFinal = impotFinal - montantDecote;
 
-        return Math.round( this.mImp );
+        return Math.round(impotFinal);
     }
 
     private double calculerAbattement(int revenuNet) {
-        double abattementCalcule = revenuNet * config.TAUX_ABATTEMENT;
-
-        if (abattementCalcule > config.PLAFOND_ABATTEMENT) {
-            abattementCalcule = config.PLAFOND_ABATTEMENT;
-        }
-
-        if (abattementCalcule < config.PLANCHER_ABATTEMENT) {
-            abattementCalcule = config.PLANCHER_ABATTEMENT;
-        }
-
-        return abattementCalcule;
+        double calcul = revenuNet * ConfigurationFiscale.TAUX_ABATTEMENT;
+        if (calcul > ConfigurationFiscale.PLAFOND_ABATTEMENT) calcul = ConfigurationFiscale.PLAFOND_ABATTEMENT;
+        if (calcul < ConfigurationFiscale.PLANCHER_ABATTEMENT) calcul = ConfigurationFiscale.PLANCHER_ABATTEMENT;
+        return calcul;
     }
 
-    private double appliquerBareme(double revenuFiscalReference, double nombreParts) {
-        double revenuImposable = revenuFiscalReference / nombreParts;
-        double impot = 0;
-        int i = 0;
-
-        do {
-            if ( revenuImposable >= config.LIMITES[i] && revenuImposable < config.LIMITES[i+1] ) {
-                impot += ( revenuImposable - config.LIMITES[i] ) * config.TAUX[i];
+    private double appliquerBareme(double rfr, double parts) {
+        double base = rfr / parts;
+        double resultat = 0;
+        for (int i = 0; i < 5; i++) {
+            if (base >= ConfigurationFiscale.LIMITES[i] && base < ConfigurationFiscale.LIMITES[i + 1]) {
+                resultat += (base - ConfigurationFiscale.LIMITES[i]) * ConfigurationFiscale.TAUX[i];
                 break;
             } else {
-                impot += ( config.LIMITES[i+1] - config.LIMITES[i] ) * config.TAUX[i];
-            }
-            i++;
-        } while( i < 5);
-
-        impot = impot * nombreParts;
-        return Math.round(impot);
-    }
-
-    private double calculerDecote(double impotInitial, double nombrePartsDeclarant) {
-        double decoteCalculee = 0;
-
-        if (nombrePartsDeclarant == 1) {
-            if (impotInitial < config.SEUIL_DECOTE_SEUL) {
-                decoteCalculee = config.MONTANT_MAX_DECOTE_SEUL - (impotInitial * config.TAUX_DECOTE);
-            }
-        } else if (nombrePartsDeclarant == 2) {
-            if (impotInitial < config.SEUIL_DECOTE_COUPLE) {
-                decoteCalculee = config.MONTANT_MAX_DECOTE_COUPLE - (impotInitial * config.TAUX_DECOTE);
+                resultat += (ConfigurationFiscale.LIMITES[i + 1] - ConfigurationFiscale.LIMITES[i]) * ConfigurationFiscale.TAUX[i];
             }
         }
+        // Retour à ton calcul d'origine
+        return Math.round(resultat * parts);
+    }
 
-        decoteCalculee = Math.round(decoteCalculee);
-
-        if (impotInitial <= decoteCalculee) {
-            decoteCalculee = impotInitial;
+    private double calculerDecote(double impot, double partsBase) {
+        double calcul = 0;
+        if (partsBase == 1) {
+            if (impot < ConfigurationFiscale.SEUIL_DECOTE_SEUL) {
+                calcul = ConfigurationFiscale.MONTANT_MAX_DECOTE_SEUL - (impot * ConfigurationFiscale.TAUX_DECOTE);
+            }
+        } else if (partsBase == 2) {
+            if (impot < ConfigurationFiscale.SEUIL_DECOTE_COUPLE) {
+                calcul = ConfigurationFiscale.MONTANT_MAX_DECOTE_COUPLE - (impot * ConfigurationFiscale.TAUX_DECOTE);
+            }
         }
-
-        return decoteCalculee;
+        // Retour à ton calcul d'origine
+        calcul = Math.round(calcul);
+        if (impot <= calcul) {
+            calcul = impot;
+        }
+        return calcul;
     }
 
-    public static void main(String[] args) {
-        Simulateur simulateur = new Simulateur();
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(65000, SituationFamiliale.MARIE, 3, 0, false));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(65000, SituationFamiliale.MARIE, 3, 1, false));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(35000, SituationFamiliale.DIVORCE, 1, 0, true));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(35000, SituationFamiliale.DIVORCE, 2, 0, true));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(50000, SituationFamiliale.DIVORCE, 3, 0, true));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(50000, SituationFamiliale.DIVORCE, 3, 1, true));
-        System.out.println("Impot sur le revenu net : " + simulateur.calculImpot(200000, SituationFamiliale.CELIBATAIRE, 0, 0, true));
-    }
-
-    public double getrFRef() { return rFRef; }
-    public double getAbt() { return abt; }
-    public double getNbPts() { return nbPts; }
-    public double getDecote() { return decote; }
-    public double getmImp() { return mImp; }
-    public double getmImpDecl() { return mImpDecl; }
+    public double getRevenuFiscalReference() { return revenuFiscalReference; }
+    public double getAbattement() { return abattement; }
+    public double getNombreParts() { return nombreParts; }
+    public double getMontantDecote() { return montantDecote; }
+    public double getImpotFinal() { return impotFinal; }
+    public double getImpotDeclarantSeul() { return impotDeclarantSeul; }
 }

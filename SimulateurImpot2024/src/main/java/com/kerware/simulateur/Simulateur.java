@@ -1,31 +1,30 @@
 package com.kerware.simulateur;
 
 /**
- *  Cette classe permet de simuler le calcul de l'impôt sur le revenu
- *  en France pour l'année 2024 sur les revenus de l'année 2023 pour
- *  des cas simples de contribuables célibataires, mariés, divorcés, veufs
- *  ou pacsés avec ou sans enfants à charge ou enfants en situation de handicap
- *  et parent isolé.
- *
- *  EXEMPLE DE CODE DE TRES MAUVAISE QUALITE FAIT PAR UN DEBUTANT
- *
- *  Pas de lisibilité, pas de commentaires, pas de tests
- *  Pas de documentation, pas de gestion des erreurs
- *  Pas de logique métier, pas de modularité
- *  Pas de gestion des exceptions, pas de gestion des logs
- *  Principe "Single Responsability" non respecté
- *  Pas de traçabilité vers les exigences métier
- *
- *  Pourtant ce code fonctionne correctement
- *  Il s'agit d'un "legacy" code qui est difficile à maintenir
- *  L'auteur n'a pas fourni de tests unitaires
+ * Cette classe permet de simuler le calcul de l'impôt sur le revenu
+ * en France pour l'année 2024 sur les revenus de l'année 2023 pour
+ * des cas simples de contribuables célibataires, mariés, divorcés, veufs
+ * ou pacsés avec ou sans enfants à charge ou enfants en situation de handicap
+ * et parent isolé.
+ * <p>
+ * EXEMPLE DE CODE DE TRES MAUVAISE QUALITE FAIT PAR UN DEBUTANT
+ * <p>
+ * Pas de lisibilité, pas de commentaires, pas de tests
+ * Pas de documentation, pas de gestion des erreurs
+ * Pas de logique métier, pas de modularité
+ * Pas de gestion des exceptions, pas de gestion des logs
+ * Principe "Single Responsability" non respecté
+ * Pas de traçabilité vers les exigences métier
+ * <p>
+ * Pourtant ce code fonctionne correctement
+ * Il s'agit d'un "legacy" code qui est difficile à maintenir
+ * L'auteur n'a pas fourni de tests unitaires
  **/
 
 public class Simulateur {
 
 
-
-    private int l00 = 0 ;
+    private int l00 = 0;
     private int l01 = 11294;
     private int l02 = 28797;
     private int l03 = 82341;
@@ -42,14 +41,14 @@ public class Simulateur {
 
     private double[] taux = new double[5];
 
-    private  int lAbtMax = 14171;
-    private  int lAbtMin = 495;
+    private int lAbtMax = 14171;
+    private int lAbtMin = 495;
     private double tAbt = 0.1;
 
     private double plafDemiPart = 1759;
 
     private double seuilDecoteDeclarantSeul = 1929;
-    private double seuilDecoteDeclarantCouple    = 3191;
+    private double seuilDecoteDeclarantCouple = 3191;
 
     private double decoteMaxDeclarantSeul = 873;
     private double decoteMaxDeclarantCouple = 1444;
@@ -76,7 +75,7 @@ public class Simulateur {
 
     // Fonction de calcul de l'impôt sur le revenu net en France en 2024 sur les revenu 2023
 
-    public long calculImpot( int revNet, SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
+    public long calculImpot(int revNet, SituationFamiliale sitFam, int nbEnfants, int nbEnfantsHandicapes, boolean parentIsol) {
 
         rNet = revNet;
 
@@ -113,7 +112,7 @@ public class Simulateur {
         rFRef = rNet - abt;
 
         // parts déclarants
-        switch ( sitFam ) {
+        switch (sitFam) {
             case CELIBATAIRE:
                 nbPtsDecl = 1;
                 break;
@@ -124,7 +123,7 @@ public class Simulateur {
                 nbPtsDecl = 1;
                 break;
             case VEUF:
-                if ( nbEnf == 0 ) {
+                if (nbEnf == 0) {
                     nbPtsDecl = 1;
                 } else {
                     nbPtsDecl = 2;
@@ -134,15 +133,15 @@ public class Simulateur {
         }
 
         // parts enfants à charge
-        if ( nbEnf <= 2 ) {
+        if (nbEnf <= 2) {
             nbPts = nbPtsDecl + nbEnf * 0.5;
-        } else if ( nbEnf > 2 ) {
-            nbPts = nbPtsDecl+  1.0 + ( nbEnf - 2 );
+        } else if (nbEnf > 2) {
+            nbPts = nbPtsDecl + 1.0 + (nbEnf - 2);
         }
 
         // parent isolé
-        if ( parIso ) {
-            if ( nbEnf > 0 ){
+        if (parIso) {
+            if (nbEnf > 0) {
                 nbPts = nbPts + 0.5;
             }
         }
@@ -151,41 +150,41 @@ public class Simulateur {
         nbPts = nbPts + nbEnfH * 0.5;
 
         // impôt des declarants
-        rImposable = rFRef / nbPtsDecl ;
+        rImposable = rFRef / nbPtsDecl;
 
         mImpDecl = 0;
 
         int i = 0;
         do {
-            if ( rImposable >= limites[i] && rImposable < limites[i+1] ) {
-                mImpDecl += ( rImposable - limites[i] ) * taux[i];
+            if (rImposable >= limites[i] && rImposable < limites[i + 1]) {
+                mImpDecl += (rImposable - limites[i]) * taux[i];
                 break;
             } else {
-                mImpDecl += ( limites[i+1] - limites[i] ) * taux[i];
+                mImpDecl += (limites[i + 1] - limites[i]) * taux[i];
             }
             i++;
-        } while( i < 5);
+        } while (i < 5);
 
         mImpDecl = mImpDecl * nbPtsDecl;
-        mImpDecl = Math.round( mImpDecl );
+        mImpDecl = Math.round(mImpDecl);
 
         // impôt foyer fiscal complet
-        rImposable =  rFRef / nbPts;
+        rImposable = rFRef / nbPts;
         mImp = 0;
         i = 0;
 
         do {
-            if ( rImposable >= limites[i] && rImposable < limites[i+1] ) {
-                mImp += ( rImposable - limites[i] ) * taux[i];
+            if (rImposable >= limites[i] && rImposable < limites[i + 1]) {
+                mImp += (rImposable - limites[i]) * taux[i];
                 break;
             } else {
-                mImp += ( limites[i+1] - limites[i] ) * taux[i];
+                mImp += (limites[i + 1] - limites[i]) * taux[i];
             }
             i++;
-        } while( i < 5);
+        } while (i < 5);
 
         mImp = mImp * nbPts;
-        mImp = Math.round( mImp );
+        mImp = Math.round(mImp);
 
         // baisse impot
         double baisseImpot = mImpDecl - mImp;
@@ -195,30 +194,30 @@ public class Simulateur {
 
         double plafond = (ecartPts / 0.5) * plafDemiPart;
 
-        if ( baisseImpot >= plafond ) {
+        if (baisseImpot >= plafond) {
             mImp = mImpDecl - plafond;
         }
 
         decote = 0;
         // decote
-        if ( nbPtsDecl == 1 ) {
-            if ( mImp < seuilDecoteDeclarantSeul ) {
-                 decote = decoteMaxDeclarantSeul - ( mImp  * tauxDecote );
+        if (nbPtsDecl == 1) {
+            if (mImp < seuilDecoteDeclarantSeul) {
+                decote = decoteMaxDeclarantSeul - (mImp * tauxDecote);
             }
         }
-        if (  nbPtsDecl == 2 ) {
-            if ( mImp < seuilDecoteDeclarantCouple ) {
-                 decote =  decoteMaxDeclarantCouple - ( mImp  * tauxDecote  );
+        if (nbPtsDecl == 2) {
+            if (mImp < seuilDecoteDeclarantCouple) {
+                decote = decoteMaxDeclarantCouple - (mImp * tauxDecote);
             }
         }
-        decote = Math.round( decote );
-        if ( mImp <= decote ) {
+        decote = Math.round(decote);
+        if (mImp <= decote) {
             decote = mImp;
         }
 
         mImp = mImp - decote;
 
-        return Math.round( mImp );
+        return Math.round(mImp);
     }
 
     public static void main(String[] args) {
